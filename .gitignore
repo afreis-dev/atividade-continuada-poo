@@ -1,0 +1,14 @@
+/bin/
+/lib/
+/.settings/
+/.classpath
+/.project
+/Apolice/
+/SeguradoEmpresa/
+/SeguradoPessoa/
+/Sinistro/
+/Veiculo/
+/src/br/edu/cs/poo/ac/seguro/telas/
+/src/br/edu/cs/poo/ac/seguro/testes/
+*.class
+*.log
