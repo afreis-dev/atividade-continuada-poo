@@ -20,6 +20,9 @@ public class SeguradoEmpresa extends Segurado {
     @Override
     public boolean isEmpresa() { return true; }
 
+    @Override
+    public String getIdUnico() { return cnpj; }
+
     public String getCnpj() { return cnpj; }
     public void setCnpj(String cnpj) { this.cnpj = cnpj; }
     public double getFaturamento() { return faturamento; }

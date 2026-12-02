@@ -1,6 +1,5 @@
 package br.edu.cs.poo.ac.seguro.entidades;
 
-import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import lombok.Getter;
@@ -8,7 +7,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class Apolice implements Serializable {
+public class Apolice implements Registro {
     private static final long serialVersionUID = 1L;
     private String numero;
     private Veiculo veiculo;
@@ -30,5 +29,10 @@ public class Apolice implements Serializable {
     public Apolice(Veiculo veiculo, BigDecimal valorFranquia, BigDecimal valorPremio,
             BigDecimal valorMaximoSegurado) {
         this(null, veiculo, valorFranquia, valorPremio, valorMaximoSegurado, null);
+    }
+
+    @Override
+    public String getIdUnico() {
+        return numero;
     }
 }

@@ -1,6 +1,5 @@
 package br.edu.cs.poo.ac.seguro.entidades;
 
-import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import lombok.Getter;
@@ -8,7 +7,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class Sinistro implements Serializable {
+public class Sinistro implements Registro {
     private static final long serialVersionUID = 1L;
     private String numero;
     private Veiculo veiculo;
@@ -33,5 +32,10 @@ public class Sinistro implements Serializable {
     public Sinistro(Veiculo veiculo, LocalDateTime dataHoraSinistro, LocalDateTime dataHoraRegistro,
             String usuarioRegistro, BigDecimal valorSinistro, TipoSinistro tipo) {
         this(null, veiculo, dataHoraSinistro, dataHoraRegistro, usuarioRegistro, valorSinistro, tipo);
+    }
+
+    @Override
+    public String getIdUnico() {
+        return numero;
     }
 }
