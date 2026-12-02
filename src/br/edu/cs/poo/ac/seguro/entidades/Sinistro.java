@@ -18,13 +18,20 @@ public class Sinistro implements Serializable {
     private BigDecimal valorSinistro;
     private TipoSinistro tipo;
 
-    public Sinistro(Veiculo veiculo, LocalDateTime dataHoraSinistro, LocalDateTime dataHoraRegistro,
-            String usuarioRegistro, BigDecimal valorSinistro, TipoSinistro tipo) {
+    public Sinistro(String numero, Veiculo veiculo, LocalDateTime dataHoraSinistro,
+            LocalDateTime dataHoraRegistro, String usuarioRegistro, BigDecimal valorSinistro,
+            TipoSinistro tipo) {
+        this.numero = numero;
         this.veiculo = veiculo;
         this.dataHoraSinistro = dataHoraSinistro;
         this.dataHoraRegistro = dataHoraRegistro;
         this.usuarioRegistro = usuarioRegistro;
         this.valorSinistro = valorSinistro;
         this.tipo = tipo;
+    }
+
+    public Sinistro(Veiculo veiculo, LocalDateTime dataHoraSinistro, LocalDateTime dataHoraRegistro,
+            String usuarioRegistro, BigDecimal valorSinistro, TipoSinistro tipo) {
+        this(null, veiculo, dataHoraSinistro, dataHoraRegistro, usuarioRegistro, valorSinistro, tipo);
     }
 }
