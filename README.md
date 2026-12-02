@@ -7,7 +7,7 @@ Este README documenta o contexto da atividade, os requisitos consultados, o que 
 ## Integrantes
 
 - Arthur Filipe Silva dos Reis
-- Matheus Assis da Souza Jácome
+- Matheus Assis de Souza Jácome
 
 Os nomes também estão registrados em dupla.txt. Não há uma divisão individual de classes registrada neste projeto; por isso, este documento não atribui pacotes específicos a cada integrante.
 
