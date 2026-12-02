@@ -2,7 +2,7 @@
 
 Projeto acadêmico de Programação Orientada a Objetos da disciplina POO 2026.2. O domínio escolhido pelo material da atividade é um sistema de seguros, com cadastro de segurados, veículos, apólices e sinistros.
 
-Este README documenta o contexto da atividade, os requisitos consultados, o que existe no projeto e o formato pedido para a Entrega 01. Ele é documentação do repositório GitHub e não faz parte do ZIP de entrega ao Classroom.
+Este README documenta o contexto da atividade, os requisitos consultados, o que existe no projeto e o formato pedido para as entregas. Ele é documentação do repositório GitHub e não faz parte do ZIP de entrega ao Classroom.
 
 ## Integrantes
 
@@ -15,13 +15,15 @@ Os nomes também estão registrados em dupla.txt. Não há uma divisão individu
 
 A atividade aplica conceitos de POO em Java ao domínio de seguros: modelagem de entidades, encapsulamento, herança, persistência em disco, operações CRUD, validação de regras de cadastro e organização em camadas. As especificações consultadas no Classroom tratam de entidades, DAOs, mediators e telas.
 
+Na segunda unidade, o foco passa a ser polimorfismo, classes abstratas e interfaces: a relação entre Veiculo e Segurado é simplificada, o DAO é generalizado a partir de uma interface comum e é implementado o registro de sinistros.
+
 ## Requisitos consultados do professor
 
 ### Classes de entidade
 
 As entidades pertencem ao pacote br.edu.cs.poo.ac.seguro.entidades. A especificação pede classes com atributos, construtores e métodos de acesso, além de herança entre Segurado e suas especializações. Parte dos getters, setters e construtores deve ser implementada manualmente; outras classes usam Lombok conforme indicado no material.
 
-TipoSinistro deve representar os tipos colisão, incêndio, furto, enchente e depredação, cada um com código e nome, e permitir obter o tipo pelo código. Apolice e Sinistro também precisam de um número identificador usado pelos DAOs, sem modificar os construtores originais para receber esse número.
+TipoSinistro deve representar os tipos colisão, incêndio, furto, enchente e depredação, cada um com código e nome, e permitir obter o tipo pelo código. Apolice e Sinistro precisam de um número identificador usado pelos DAOs. Os construtores que recebem o número (e, em Apolice, a data de início de vigência) são os usados pelos testes da segunda unidade; os construtores anteriores foram mantidos como sobrecarga.
 
 ### DAOs e persistência
 
@@ -34,6 +36,16 @@ As chaves usadas nas operações são CPF para segurado pessoa, CNPJ para segura
 Os mediators pertencem ao pacote br.edu.cs.poo.ac.seguro.mediators e coordenam as validações e operações dos cadastros. SeguradoMediator reúne as regras comuns; SeguradoPessoaMediator e SeguradoEmpresaMediator validam os dados específicos e delegam as regras compartilhadas. Os três devem seguir o padrão Singleton.
 
 O material também pede StringUtils para verificações de texto e ValidadorCpfCnpj para validar documentos. Os mediators de pessoa e empresa oferecem operações de validação completa, busca, inclusão, alteração e exclusão.
+
+### Segunda unidade
+
+A especificação da segunda unidade foi organizada em melhorias sucessivas:
+
+1. Polimorfismo entre Veiculo e Segurado: Segurado passa a ser abstrata e ganha o método abstrato isEmpresa(), verdadeiro somente para segurado empresa. Veiculo troca os dois atributos de proprietário por um único atributo proprietario, do tipo Segurado.
+2. Generalização do DAO: a interface Registro, no pacote de entidades, herda de Serializable e declara getIdUnico(). Segurado, Veiculo, Apolice e Sinistro a implementam, com CPF ou CNPJ, placa e número como identificadores. DAOGenerico torna-se abstrata, com o método abstrato getClasseEntidade(), e passa a prover o CRUD e a busca de todos os registros para as suas subclasses.
+3. DAO único para segurado: a classe abstrata SeguradoDAO estende DAOGenerico, e SeguradoEmpresaDAO e SeguradoPessoaDAO herdam dela, cada uma com um método buscar que retorna o seu tipo específico.
+4. Sinistro: novos atributos sequencial e numeroApolice, com métodos de acesso públicos e fora do construtor.
+5. SinistroMediator: o mediator de sinistro, também Singleton, recebe um DadosSinistro e a data/hora atual e devolve o número do sinistro registrado. Os erros de validação são acumulados em ExcecaoValidacaoDados, do pacote br.edu.cs.poo.ac.seguro.excecoes, lançada quando o sinistro não é gerado. O sinistro só é registrado se houver apólice vigente para o veículo na data do sinistro (vigência de um ano a partir da data de início) e se o valor não ultrapassar o valor máximo segurado da apólice. O número tem o formato "S" + número da apólice + sequencial de três dígitos, calculado a partir do maior sequencial já gravado para a apólice, com ordenação feita por ComparadorSinistroSequencial.
 
 ### Telas
 
@@ -50,16 +62,17 @@ O pacote de entidades contém:
 - CategoriaVeiculo, PrecoAno e PrecosAnosCategoria, usados para representar categorias de veículos e preços por ano.
 - TipoSinistro, com os tipos de sinistro enumerados pela especificação.
 - Endereco, com logradouro, CEP, número, complemento, país, estado e cidade.
-- Segurado, com dados comuns, endereço, data de criação e bônus; inclui cálculo de idade e operações de crédito e débito de bônus.
-- SeguradoPessoa, que herda de Segurado e inclui CPF, renda e data de nascimento.
-- SeguradoEmpresa, que herda de Segurado e inclui CNPJ, faturamento, indicador de locadora e data de abertura.
-- Veiculo, com placa, ano, categoria e referências aos proprietários pessoa ou empresa.
-- Apolice, com veículo, franquia, prêmio e valor máximo segurado, além do identificador usado na persistência.
-- Sinistro, com número, veículo, datas do sinistro e do registro, usuário responsável, valor e tipo.
+- Registro, interface que herda de Serializable e declara getIdUnico(), implementada pelas entidades persistidas.
+- Segurado, classe abstrata com dados comuns, endereço, data de criação e bônus; inclui cálculo de idade, operações de crédito e débito de bônus e o método abstrato isEmpresa().
+- SeguradoPessoa, que herda de Segurado e inclui CPF (identificador único), renda e data de nascimento; não é empresa.
+- SeguradoEmpresa, que herda de Segurado e inclui CNPJ (identificador único), faturamento, indicador de locadora e data de abertura; é empresa.
+- Veiculo, com placa (identificador único), ano, categoria e um único proprietário do tipo Segurado.
+- Apolice, com número (identificador único), veículo, franquia, prêmio, valor máximo segurado e data de início de vigência.
+- Sinistro, com número (identificador único), veículo, datas do sinistro e do registro, usuário responsável, valor, tipo, número da apólice de cobertura e sequencial.
 
 ### DAOs
 
-O pacote de DAOs contém DAOGenerico e os DAOs de segurado pessoa, segurado empresa, veículo, apólice e sinistro. Cada DAO oferece as operações CRUD previstas, usando a chave própria do registro e a camada de persistência fornecida pelo material da disciplina.
+O pacote de DAOs contém DAOGenerico, classe abstrata que implementa uma única vez a inclusão, a alteração, a exclusão, a busca por identificador e a busca de todos os registros, a partir de getClasseEntidade() e de Registro.getIdUnico(). SeguradoDAO, também abstrata, é a base de SeguradoPessoaDAO e SeguradoEmpresaDAO; VeiculoDAO, ApoliceDAO e SinistroDAO herdam diretamente de DAOGenerico. Cada DAO concreto declara a classe da sua entidade e um método buscar com o tipo específico, usando a camada de persistência fornecida pelo material da disciplina.
 
 ### Mediators e utilitários
 
@@ -70,12 +83,19 @@ O pacote de mediators contém:
 - SeguradoEmpresaMediator, com validação de CNPJ e faturamento, validação completa do cadastro e operações de busca e CRUD.
 - StringUtils, com verificações de texto nulo ou em branco e de conteúdo numérico.
 - ValidadorCpfCnpj, com validações de CPF e CNPJ.
+- SinistroMediator, Singleton que valida os dados de um sinistro, procura a apólice vigente do veículo, gera o número do sinistro e o grava.
+- DadosSinistro, com placa, data/hora do sinistro, usuário do registro, valor e código do tipo de sinistro, recebido pelo SinistroMediator.
+- ComparadorSinistroSequencial, que ordena sinistros pelo sequencial.
+
+### Exceções
+
+O pacote br.edu.cs.poo.ac.seguro.excecoes contém ExcecaoValidacaoDados, exceção que acumula as mensagens de validação em uma lista, acessada por getMensagens().
 
 ### Telas e testes de apoio
 
 Na cópia local usada para desenvolvimento também existem EnderecoForm, TelaCadastroSeguradoPessoa e TelaCadastroSeguradoEmpresa, implementadas com Swing e conectadas aos respectivos mediators. As ações disponíveis nos formulários de cadastro são busca, inclusão, alteração e exclusão.
 
-O projeto local também contém o pacote de testes e classes auxiliares fornecidas ou preparadas para desenvolvimento, incluindo testes de entidades, mediators e DAOs. Esses arquivos não fazem parte do pacote oficial da Entrega 01 conforme o manual.
+O projeto local também contém o pacote de testes e classes auxiliares fornecidas ou preparadas para desenvolvimento, incluindo testes de entidades, mediators e DAOs, entre eles TesteDAOGenerico2 e TesteSinistroMediator, fornecidos para a segunda unidade. Esses arquivos não fazem parte do pacote oficial de entrega conforme o manual.
 
 ## Organização das camadas
 
@@ -105,13 +125,14 @@ O manual de entrega pede que dependências, arquivos do Eclipse, pasta bin e pac
       br/edu/cs/poo/ac/seguro/
         daos/
         entidades/
+        excecoes/
         mediators/
 
-O ZIP incluído no repositório mantém a estrutura pedida pelo manual: uma pasta AtividadeContinuada contendo src e dupla.txt. Dentro de src ficam somente os pacotes daos, entidades e mediators, e esses pacotes contêm arquivos Java.
+O ZIP incluído no repositório mantém a estrutura pedida pelo manual: uma pasta AtividadeContinuada contendo src e dupla.txt. Dentro de src ficam somente os pacotes daos, entidades, excecoes e mediators, e esses pacotes contêm arquivos Java.
 
 README.md, .gitattributes e .gitignore são arquivos de documentação e organização do repositório GitHub; não são inseridos no ZIP de entrega.
 
-## Conteúdo exigido para a Entrega 01
+## Conteúdo exigido para a entrega
 
 O manual solicita um único arquivo ZIP válido, nomeado com o nome e último sobrenome de quem fará a entrega. Para esta dupla, o arquivo preparado é ArthurReis.zip.
 
@@ -119,13 +140,14 @@ Conteúdo do ZIP:
 
 - AtividadeContinuada/src/br/edu/cs/poo/ac/seguro/daos
 - AtividadeContinuada/src/br/edu/cs/poo/ac/seguro/entidades
+- AtividadeContinuada/src/br/edu/cs/poo/ac/seguro/excecoes
 - AtividadeContinuada/src/br/edu/cs/poo/ac/seguro/mediators
 - AtividadeContinuada/dupla.txt, com os dois nomes completos, um por linha
 
-O manual orienta deixar fora do ZIP: bin, dependências JAR, arquivos auxiliares do Eclipse, pacote de testes e pacote de telas. A orientação se refere ao pacote da Entrega 01; não significa que os testes ou telas não possam existir no ambiente local de desenvolvimento.
+O manual orienta deixar fora do ZIP: bin, dependências JAR, arquivos auxiliares do Eclipse, pacote de testes e pacote de telas. A orientação se refere ao pacote de entrega; não significa que os testes ou telas não possam existir no ambiente local de desenvolvimento.
 
 ## Estado de validação
 
-Foi conferida a estrutura e a integridade do arquivo ZIP. Isso confirma que o arquivo pode ser aberto, mas não comprova que o corretor automático aprovará o projeto. Não há um resultado final confirmado de execução de toda a suíte JUnit neste registro; portanto, este README não declara os testes como aprovados.
+O conteúdo de ArthurReis.zip foi extraído em uma pasta separada e compilado sem erros, com nível de compilação Java 17, usando apenas os 28 arquivos Java do pacote e as bibliotecas do projeto. Em seguida, os 113 testes do projeto, incluindo TesteDAOGenerico2 e TesteSinistroMediator, foram executados contra esse código e passaram, em execução local por linha de comando. O TesteSinistroMediator original, em Windows-1252, também passou quando o projeto foi compilado nesse charset. Isso não comprova que o corretor automático aprovará o projeto.
 
 Antes da entrega no Classroom, a dupla deve abrir o projeto no Eclipse com Java 17, executar os testes disponibilizados pelo professor, corrigir eventuais erros de compilação e revisar o conteúdo e o nome do ZIP. Apenas um integrante deve enviar o arquivo, conforme o manual.
