@@ -17,6 +17,9 @@ public class SeguradoEmpresa extends Segurado {
         this.ehLocadoraDeVeiculos = ehLocadoraDeVeiculos;
     }
 
+    @Override
+    public boolean isEmpresa() { return true; }
+
     public String getCnpj() { return cnpj; }
     public void setCnpj(String cnpj) { this.cnpj = cnpj; }
     public double getFaturamento() { return faturamento; }

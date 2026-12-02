@@ -12,7 +12,6 @@ public class Veiculo implements Serializable {
     private static final long serialVersionUID = 1L;
     private String placa;
     private int ano;
-    private SeguradoEmpresa proprietarioEmpresa;
-    private SeguradoPessoa proprietarioPessoa;
+    private Segurado proprietario;
     private CategoriaVeiculo categoria;
 }

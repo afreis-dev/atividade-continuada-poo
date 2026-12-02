@@ -15,6 +15,9 @@ public class SeguradoPessoa extends Segurado {
         this.renda = renda;
     }
 
+    @Override
+    public boolean isEmpresa() { return false; }
+
     public String getCpf() { return cpf; }
     public void setCpf(String cpf) { this.cpf = cpf; }
     public double getRenda() { return renda; }

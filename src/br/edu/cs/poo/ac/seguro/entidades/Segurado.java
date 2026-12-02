@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.Period;
 
-public class Segurado implements Serializable {
+public abstract class Segurado implements Serializable {
     private static final long serialVersionUID = 1L;
     private String nome;
     private Endereco endereco;
@@ -26,6 +26,8 @@ public class Segurado implements Serializable {
     protected LocalDate getDataCriacao() { return dataCriacao; }
     protected void setDataCriacao(LocalDate dataCriacao) { this.dataCriacao = dataCriacao; }
     public BigDecimal getBonus() { return bonus; }
+
+    public abstract boolean isEmpresa();
 
     public int getIdade() {
         return dataCriacao == null ? 0 : Period.between(dataCriacao, LocalDate.now()).getYears();
