@@ -1,24 +1,25 @@
 package br.edu.cs.poo.ac.seguro.daos;
 
 import java.io.Serializable;
+import java.lang.reflect.Array;
 
 import br.edu.cesarschool.next.oo.persistenciaobjetos.CadastroObjetos;
 import br.edu.cs.poo.ac.seguro.entidades.Registro;
 
-public abstract class DAOGenerico {
-    private CadastroObjetos cadastro;
+public abstract class DAOGenerico<T extends Registro> {
+    private final CadastroObjetos cadastro;
 
     public DAOGenerico() {
         cadastro = new CadastroObjetos(getClasseEntidade());
     }
 
-    public abstract Class getClasseEntidade();
+    public abstract Class<T> getClasseEntidade();
 
-    public Registro buscar(String id) {
-        return (Registro) cadastro.buscar(id);
+    public T buscar(String id) {
+        return getClasseEntidade().cast(cadastro.buscar(id));
     }
 
-    public boolean incluir(Registro reg) {
+    public boolean incluir(T reg) {
         if (buscar(reg.getIdUnico()) != null) {
             return false;
         }
@@ -26,7 +27,7 @@ public abstract class DAOGenerico {
         return true;
     }
 
-    public boolean alterar(Registro reg) {
+    public boolean alterar(T reg) {
         if (buscar(reg.getIdUnico()) == null) {
             return false;
         }
@@ -42,11 +43,14 @@ public abstract class DAOGenerico {
         return true;
     }
 
-    public Registro[] buscarTodos() {
+    public T[] buscarTodos() {
         Serializable[] objetos = cadastro.buscarTodos();
-        Registro[] registros = new Registro[objetos.length];
+        Class<T> tipo = getClasseEntidade();
+        // O array precisa ter o tipo concreto da entidade, inclusive quando vazio.
+        @SuppressWarnings("unchecked")
+        T[] registros = (T[]) Array.newInstance(tipo, objetos.length);
         for (int i = 0; i < objetos.length; i++) {
-            registros[i] = (Registro) objetos[i];
+            registros[i] = tipo.cast(objetos[i]);
         }
         return registros;
     }

@@ -2,14 +2,14 @@ package br.edu.cs.poo.ac.seguro.daos;
 
 import br.edu.cs.poo.ac.seguro.entidades.SeguradoEmpresa;
 
-public class SeguradoEmpresaDAO extends SeguradoDAO {
+public class SeguradoEmpresaDAO extends SeguradoDAO<SeguradoEmpresa> {
     @Override
-    public Class getClasseEntidade() {
+    public Class<SeguradoEmpresa> getClasseEntidade() {
         return SeguradoEmpresa.class;
     }
 
     @Override
     public SeguradoEmpresa buscar(String cnpj) {
-        return (SeguradoEmpresa) super.buscar(cnpj);
+        return super.buscar(cnpj);
     }
 }

@@ -2,14 +2,14 @@ package br.edu.cs.poo.ac.seguro.daos;
 
 import br.edu.cs.poo.ac.seguro.entidades.Apolice;
 
-public class ApoliceDAO extends DAOGenerico {
+public class ApoliceDAO extends DAOGenerico<Apolice> {
     @Override
-    public Class getClasseEntidade() {
+    public Class<Apolice> getClasseEntidade() {
         return Apolice.class;
     }
 
     @Override
     public Apolice buscar(String numero) {
-        return (Apolice) super.buscar(numero);
+        return super.buscar(numero);
     }
 }

@@ -11,7 +11,6 @@ import br.edu.cs.poo.ac.seguro.daos.ApoliceDAO;
 import br.edu.cs.poo.ac.seguro.daos.SinistroDAO;
 import br.edu.cs.poo.ac.seguro.daos.VeiculoDAO;
 import br.edu.cs.poo.ac.seguro.entidades.Apolice;
-import br.edu.cs.poo.ac.seguro.entidades.Registro;
 import br.edu.cs.poo.ac.seguro.entidades.Sinistro;
 import br.edu.cs.poo.ac.seguro.entidades.TipoSinistro;
 import br.edu.cs.poo.ac.seguro.entidades.Veiculo;
@@ -109,8 +108,7 @@ public class SinistroMediator {
     }
 
     private Apolice buscarApoliceVigente(String placa, LocalDateTime dataHoraSinistro) {
-        for (Registro registro : daoApolice.buscarTodos()) {
-            Apolice apolice = (Apolice) registro;
+        for (Apolice apolice : daoApolice.buscarTodos()) {
             if (apolice.getVeiculo() != null && placa.equals(apolice.getVeiculo().getPlaca())
                     && estaVigente(apolice, dataHoraSinistro)) {
                 return apolice;
@@ -136,8 +134,7 @@ public class SinistroMediator {
 
     private int proximoSequencial(String numeroApolice) {
         List<Sinistro> daApolice = new ArrayList<>();
-        for (Registro registro : daoSinistro.buscarTodos()) {
-            Sinistro sinistro = (Sinistro) registro;
+        for (Sinistro sinistro : daoSinistro.buscarTodos()) {
             if (numeroApolice.equals(sinistro.getNumeroApolice())) {
                 daApolice.add(sinistro);
             }

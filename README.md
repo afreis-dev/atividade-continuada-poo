@@ -51,7 +51,7 @@ A especificação da segunda unidade foi organizada em melhorias sucessivas:
 
 O material de telas pede interfaces gráficas feitas com Swing, no pacote br.edu.cs.poo.ac.seguro.telas, com campos adequados ao tipo de dado e uso de mediators para consultar e atualizar cadastros.
 
-O projeto de trabalho local contém telas de cadastro de segurado pessoa e segurado empresa, além de um formulário reutilizável para endereço. A especificação do manual da Entrega 01 determina que o pacote de telas fique fora do ZIP dessa entrega.
+O projeto de trabalho local contém telas de cadastro de segurado pessoa e segurado empresa, além de um formulário reutilizável para endereço. O manual da Entrega 02 orienta deixar o pacote de telas fora do ZIP.
 
 ## O que está implementado no projeto
 
@@ -72,7 +72,9 @@ O pacote de entidades contém:
 
 ### DAOs
 
-O pacote de DAOs contém DAOGenerico, classe abstrata que implementa uma única vez a inclusão, a alteração, a exclusão, a busca por identificador e a busca de todos os registros, a partir de getClasseEntidade() e de Registro.getIdUnico(). SeguradoDAO, também abstrata, é a base de SeguradoPessoaDAO e SeguradoEmpresaDAO; VeiculoDAO, ApoliceDAO e SinistroDAO herdam diretamente de DAOGenerico. Cada DAO concreto declara a classe da sua entidade e um método buscar com o tipo específico, usando a camada de persistência fornecida pelo material da disciplina.
+A classe abstrata `DAOGenerico<T extends Registro>` implementa o CRUD com o identificador de `Registro.getIdUnico()`. O parâmetro `T` define o tipo aceito por `incluir` e `alterar`, o retorno de `buscar` e o tipo dos elementos do array devolvido por `buscarTodos`. Por exemplo, em `VeiculoDAO`, uma busca por placa devolve um `Veiculo` e a busca de todos devolve um `Veiculo[]`.
+
+`SeguradoDAO<T extends Segurado>` é a base dos DAOs de pessoa e empresa. Cada um aceita apenas o respectivo tipo de segurado. `VeiculoDAO`, `ApoliceDAO` e `SinistroDAO` especializam `DAOGenerico` diretamente. Cada DAO fornece a classe da entidade em `getClasseEntidade()` para a biblioteca de persistência.
 
 ### Mediators e utilitários
 
@@ -148,6 +150,6 @@ O manual orienta deixar fora do ZIP: bin, dependências JAR, arquivos auxiliares
 
 ## Estado de validação
 
-O conteúdo de ArthurReis.zip foi extraído em uma pasta separada e compilado sem erros, com nível de compilação Java 17, usando apenas os 28 arquivos Java do pacote e as bibliotecas do projeto. Em seguida, os 113 testes do projeto, incluindo TesteDAOGenerico2 e TesteSinistroMediator, foram executados contra esse código e passaram, em execução local por linha de comando. O TesteSinistroMediator original, em Windows-1252, também passou quando o projeto foi compilado nesse charset. Isso não comprova que o corretor automático aprovará o projeto.
+Os 28 fontes Java extraídos de `ArthurReis.zip` compilaram com o JDK 17 e as bibliotecas do projeto. Os 113 testes locais passaram contra essas classes, incluindo `TesteDAOGenerico2` e `TesteSinistroMediator`. Os 10 testes da versão original de `TesteSinistroMediator`, compilada em Windows-1252, também passaram. Uma verificação adicional confirmou o tipo dos arrays de busca e a rejeição, pelo compilador, de uma tentativa de incluir um `SeguradoEmpresa` em `SeguradoPessoaDAO`.
 
 Antes da entrega no Classroom, a dupla deve abrir o projeto no Eclipse com Java 17, executar os testes disponibilizados pelo professor, corrigir eventuais erros de compilação e revisar o conteúdo e o nome do ZIP. Apenas um integrante deve enviar o arquivo, conforme o manual.
