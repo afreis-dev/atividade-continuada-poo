@@ -150,6 +150,6 @@ O manual orienta deixar fora do ZIP: bin, dependências JAR, arquivos auxiliares
 
 ## Estado de validação
 
-Os 28 fontes Java extraídos de `ArthurReis.zip` compilaram com o JDK 17 e as bibliotecas do projeto. Os 113 testes locais passaram contra essas classes, incluindo `TesteDAOGenerico2` e `TesteSinistroMediator`. Os 10 testes da versão original de `TesteSinistroMediator`, compilada em Windows-1252, também passaram. Uma verificação adicional confirmou o tipo dos arrays de busca e a rejeição, pelo compilador, de uma tentativa de incluir um `SeguradoEmpresa` em `SeguradoPessoaDAO`.
+Os 28 fontes Java extraídos de `ArthurReis.zip` compilaram com o JDK 17 e as bibliotecas do projeto. Os 114 testes locais passaram contra essas classes, incluindo `TesteDAOGenerico2` e `TesteSinistroMediator`. Um teste de regressão confirmou que, quando o DAO recusa um número de sinistro já ocupado, o mediator lança `ExcecaoValidacaoDados` e o registro anterior é preservado. Os 10 testes da versão original de `TesteSinistroMediator`, compilada em Windows-1252, também passaram. Uma verificação adicional confirmou o tipo dos arrays de busca e a rejeição, pelo compilador, de uma tentativa de incluir um `SeguradoEmpresa` em `SeguradoPessoaDAO`.
 
 Antes da entrega no Classroom, a dupla deve abrir o projeto no Eclipse com Java 17, executar os testes disponibilizados pelo professor, corrigir eventuais erros de compilação e revisar o conteúdo e o nome do ZIP. Apenas um integrante deve enviar o arquivo, conforme o manual.

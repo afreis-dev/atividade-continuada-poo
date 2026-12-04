@@ -29,6 +29,7 @@ public class SinistroMediator {
     private static final String MSG_TIPO_INVALIDO = "C\u00f3digo do tipo de sinistro inv\u00e1lido";
     private static final String MSG_SEM_APOLICE_VIGENTE = "N\u00e3o existe ap\u00f3lice vigente para o ve\u00edculo";
     private static final String MSG_VALOR_ACIMA_DO_SEGURADO = "Valor do sinistro n\u00e3o pode ultrapassar o valor m\u00e1ximo segurado constante na ap\u00f3lice";
+    private static final String MSG_GRAVACAO_RECUSADA = "Cadastro de sinistro recusado pelo DAO";
 
     private static final SinistroMediator INSTANCIA = new SinistroMediator();
 
@@ -103,7 +104,10 @@ public class SinistroMediator {
                 dados.getUsuarioRegistro(), new BigDecimal(dados.getValorSinistro()), tipo);
         sinistro.setNumeroApolice(apolice.getNumero());
         sinistro.setSequencial(sequencial);
-        daoSinistro.incluir(sinistro);
+        if (!daoSinistro.incluir(sinistro)) {
+            mensagens.add(MSG_GRAVACAO_RECUSADA);
+            throw excecao;
+        }
         return numero;
     }
 
