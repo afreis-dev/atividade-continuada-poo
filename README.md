@@ -85,7 +85,7 @@ O pacote de mediators contém:
 - SeguradoEmpresaMediator, com validação de CNPJ e faturamento, validação completa do cadastro e operações de busca e CRUD.
 - StringUtils, com verificações de texto nulo ou em branco e de conteúdo numérico.
 - ValidadorCpfCnpj, com validações de CPF e CNPJ.
-- SinistroMediator, Singleton que valida os dados de um sinistro, procura a apólice vigente do veículo, gera o número do sinistro e o grava.
+- SinistroMediator, Singleton que valida os dados de um sinistro, procura a apólice vigente do veículo e grava o mesmo valor decimal usado na comparação com o limite segurado. A numeração vai de `001` a `999` por apólice. Ao atingir `999`, o próximo cadastro nessa apólice lança `ExcecaoValidacaoDados`.
 - DadosSinistro, com placa, data/hora do sinistro, usuário do registro, valor e código do tipo de sinistro, recebido pelo SinistroMediator.
 - ComparadorSinistroSequencial, que ordena sinistros pelo sequencial.
 
@@ -150,6 +150,6 @@ O manual orienta deixar fora do ZIP: bin, dependências JAR, arquivos auxiliares
 
 ## Estado de validação
 
-Os 28 fontes Java extraídos de `ArthurReis.zip` compilaram com o JDK 17 e as bibliotecas do projeto. Os 114 testes locais passaram contra essas classes, incluindo `TesteDAOGenerico2` e `TesteSinistroMediator`. Um teste de regressão confirmou que, quando o DAO recusa um número de sinistro já ocupado, o mediator lança `ExcecaoValidacaoDados` e o registro anterior é preservado. Os 10 testes da versão original de `TesteSinistroMediator`, compilada em Windows-1252, também passaram. Uma verificação adicional confirmou o tipo dos arrays de busca e a rejeição, pelo compilador, de uma tentativa de incluir um `SeguradoEmpresa` em `SeguradoPessoaDAO`.
+Os 28 fontes Java extraídos de `ArthurReis.zip` compilaram com o JDK 17 e as bibliotecas do projeto. Os 119 testes locais passaram contra essas classes, incluindo `TesteDAOGenerico2` e `TesteSinistroMediator`. Os testes de regressão cobrem a recusa do DAO por número ocupado, a gravação exata no limite da apólice e o esgotamento da numeração após `999`. Os 10 testes da versão original de `TesteSinistroMediator`, compilada em Windows-1252, também passaram. Uma verificação adicional confirmou o tipo dos arrays de busca e a rejeição, pelo compilador, de uma tentativa de incluir um `SeguradoEmpresa` em `SeguradoPessoaDAO`.
 
 Antes da entrega no Classroom, a dupla deve abrir o projeto no Eclipse com Java 17, executar os testes disponibilizados pelo professor, corrigir eventuais erros de compilação e revisar o conteúdo e o nome do ZIP. Apenas um integrante deve enviar o arquivo, conforme o manual.

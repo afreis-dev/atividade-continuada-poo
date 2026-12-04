@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import br.edu.cs.poo.ac.seguro.daos.ApoliceDAO;
 import br.edu.cs.poo.ac.seguro.daos.SinistroDAO;
@@ -30,6 +31,8 @@ public class SinistroMediator {
     private static final String MSG_SEM_APOLICE_VIGENTE = "N\u00e3o existe ap\u00f3lice vigente para o ve\u00edculo";
     private static final String MSG_VALOR_ACIMA_DO_SEGURADO = "Valor do sinistro n\u00e3o pode ultrapassar o valor m\u00e1ximo segurado constante na ap\u00f3lice";
     private static final String MSG_GRAVACAO_RECUSADA = "Cadastro de sinistro recusado pelo DAO";
+    private static final int SEQUENCIAL_MAXIMO = 999;
+    private static final String MSG_SEQUENCIAL_ESGOTADO = "Sequencial de sinistros esgotado para a ap\u00f3lice";
 
     private static final SinistroMediator INSTANCIA = new SinistroMediator();
 
@@ -74,7 +77,8 @@ public class SinistroMediator {
         if (StringUtils.ehNuloOuBranco(dados.getUsuarioRegistro())) {
             mensagens.add(MSG_USUARIO_NAO_INFORMADO);
         }
-        if (dados.getValorSinistro() <= 0) {
+        BigDecimal valorSinistro = converterValorSinistro(dados.getValorSinistro());
+        if (valorSinistro == null) {
             mensagens.add(MSG_VALOR_INVALIDO);
         }
         TipoSinistro tipo = TipoSinistro.getTipoSinistro(dados.getCodigoTipoSinistro());
@@ -88,7 +92,7 @@ public class SinistroMediator {
             apolice = buscarApoliceVigente(veiculo.getPlaca(), dataHoraSinistro);
             if (apolice == null) {
                 mensagens.add(MSG_SEM_APOLICE_VIGENTE);
-            } else if (valorUltrapassaMaximoSegurado(dados.getValorSinistro(), apolice)) {
+            } else if (valorUltrapassaMaximoSegurado(valorSinistro, apolice)) {
                 mensagens.add(MSG_VALOR_ACIMA_DO_SEGURADO);
             }
         }
@@ -97,11 +101,15 @@ public class SinistroMediator {
             throw excecao;
         }
 
-        int sequencial = proximoSequencial(apolice.getNumero());
-        String numero = "S" + apolice.getNumero() + String.format("%03d", sequencial);
-        // O valor guardado e o BigDecimal construido direto do double, como nas entidades de referencia.
+        int ultimoSequencial = maiorSequencial(apolice.getNumero());
+        if (ultimoSequencial >= SEQUENCIAL_MAXIMO) {
+            mensagens.add(MSG_SEQUENCIAL_ESGOTADO);
+            throw excecao;
+        }
+        int sequencial = ultimoSequencial + 1;
+        String numero = "S" + apolice.getNumero() + String.format(Locale.ROOT, "%03d", sequencial);
         Sinistro sinistro = new Sinistro(numero, veiculo, dataHoraSinistro, agora,
-                dados.getUsuarioRegistro(), new BigDecimal(dados.getValorSinistro()), tipo);
+                dados.getUsuarioRegistro(), valorSinistro, tipo);
         sinistro.setNumeroApolice(apolice.getNumero());
         sinistro.setSequencial(sequencial);
         if (!daoSinistro.incluir(sinistro)) {
@@ -131,12 +139,21 @@ public class SinistroMediator {
                 && dataHora.isBefore(inicio.plusYears(1).atStartOfDay());
     }
 
-    private boolean valorUltrapassaMaximoSegurado(double valorSinistro, Apolice apolice) {
-        BigDecimal maximo = apolice.getValorMaximoSegurado();
-        return valorSinistro > 0 && maximo != null && BigDecimal.valueOf(valorSinistro).compareTo(maximo) > 0;
+    private BigDecimal converterValorSinistro(double valor) {
+        if (!Double.isFinite(valor) || valor <= 0) {
+            return null;
+        }
+        BigDecimal decimal = BigDecimal.valueOf(valor).stripTrailingZeros();
+        // Os valores inteiros ja gravados usam escala zero.
+        return decimal.scale() < 0 ? decimal.setScale(0) : decimal;
     }
 
-    private int proximoSequencial(String numeroApolice) {
+    private boolean valorUltrapassaMaximoSegurado(BigDecimal valorSinistro, Apolice apolice) {
+        BigDecimal maximo = apolice.getValorMaximoSegurado();
+        return valorSinistro != null && maximo != null && valorSinistro.compareTo(maximo) > 0;
+    }
+
+    private int maiorSequencial(String numeroApolice) {
         List<Sinistro> daApolice = new ArrayList<>();
         for (Sinistro sinistro : daoSinistro.buscarTodos()) {
             if (numeroApolice.equals(sinistro.getNumeroApolice())) {
@@ -144,9 +161,9 @@ public class SinistroMediator {
             }
         }
         if (daApolice.isEmpty()) {
-            return 1;
+            return 0;
         }
         Collections.sort(daApolice, new ComparadorSinistroSequencial());
-        return daApolice.get(daApolice.size() - 1).getSequencial() + 1;
+        return daApolice.get(daApolice.size() - 1).getSequencial();
     }
 }
